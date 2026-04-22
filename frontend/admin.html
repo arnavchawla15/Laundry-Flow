@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LaundryFlow | Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <style>
+    @import url('https://api.fontshare.com/v2/css?f[]=general-sans@600&f[]=satoshi@400,500,700&display=swap');
+
+    :root {
+      --bg: #e0e5ec;
+      --sh-light: #ffffff;
+      --sh-dark: #a3b1c6;
+      --primary: #6366f1;
+    }
+
+    body {
+      font-family: 'Satoshi', sans-serif;
+      background-color: var(--bg);
+      color: #4b5563;
+      margin: 0;
+    }
+
+    .font-heading {
+      font-family: 'General Sans', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .nm-flat {
+      background: var(--bg);
+      box-shadow: 6px 6px 12px var(--sh-dark), -6px -6px 12px var(--sh-light);
+    }
+
+    .nm-inset {
+      background: var(--bg);
+      box-shadow: inset 4px 4px 8px var(--sh-dark), inset -4px -4px 8px var(--sh-light);
+    }
+
+    .nm-button-flat:hover {
+      box-shadow: 8px 8px 16px var(--sh-dark), -8px -8px 16px var(--sh-light);
+      transform: translateY(-2px);
+    }
+
+    .nm-button-flat:active {
+      box-shadow: inset 3px 3px 6px var(--sh-dark), inset -3px -3px 6px var(--sh-light);
+      transform: translateY(0);
+    }
+
+    /* Prevent focus outline on custom styled inputs */
+    input:focus {
+      outline: none;
+    }
+
+    .table-container {
+      width: 1000px;
+      max-width: 95vw;
+    }
+
+    .bouncy-transition {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="min-h-screen flex flex-col items-center justify-center p-8">
+    <!-- Header Section -->
+    <div class="table-container mb-8 flex items-center justify-between">
+      <div>
+        <h1 class="text-3xl font-heading font-semibold text-slate-800">LaundryFlow Admin</h1>
+        <p class="text-sm text-slate-500 mt-1">Manage user accounts and system access</p>
+      </div>
+      
+      <!-- Inset Search Bar -->
+      <div class="w-80 nm-inset rounded-2xl flex items-center px-4 py-3 space-x-3 bouncy-transition group">
+        <iconify-icon icon="lucide:search" class="text-slate-400 group-focus-within:text-indigo-500 transition-colors"></iconify-icon>
+        <input id="admin-search-input" type="text" placeholder="Search accounts..." class="bg-transparent border-none w-full text-sm placeholder:text-slate-400">
+      </div>
+    </div>
+
+    <!-- Main Data Table Panel -->
+    <div class="table-container nm-flat rounded-[2.5rem] p-10 relative">
+      
+      <!-- Table Header Actions -->
+      <div class="flex justify-between items-center mb-10">
+        <h2 class="font-heading text-xl text-slate-700">User Management</h2>
+        
+        <!-- Add New Account Button (Inset as requested) -->
+        <button id="add-account-btn" class="nm-inset rounded-2xl px-6 py-3 flex items-center space-x-2 text-indigo-600 font-bold hover:opacity-80 transition-opacity">
+          <iconify-icon icon="lucide:user-plus" class="text-lg"></iconify-icon>
+          <span class="text-sm uppercase tracking-wider">Add New Account</span>
+        </button>
+      </div>
+
+      <!-- The Table -->
+      <div class="w-full overflow-hidden">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="text-slate-800 text-sm">
+              <th class="pb-6 font-bold px-4">Enrollment No</th>
+              <th class="pb-6 font-bold px-4">Password</th>
+              <th class="pb-6 font-bold px-4">Role</th>
+              <th class="pb-6 font-bold px-4">WhatsApp Number</th>
+              <th class="pb-6 font-bold px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="text-sm" id="admin-table-body">
+            <!-- Dynamic rows injected here -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Footer Controls -->
+      <div class="mt-10 flex justify-between items-center text-xs text-slate-400 font-medium">
+        <p id="table-status">Loading accounts...</p>
+        <div class="flex space-x-4">
+          <button class="p-2 nm-flat rounded-full nm-button-flat w-8 h-8 flex items-center justify-center opacity-50">
+             <iconify-icon icon="lucide:chevron-left"></iconify-icon>
+          </button>
+          <button class="p-2 nm-flat rounded-full nm-button-flat w-8 h-8 flex items-center justify-center">
+             <iconify-icon icon="lucide:chevron-right"></iconify-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back Link (Simple minimalist action) -->
+    <div class="mt-12">
+      <a href="index.html" id="nav-back-home" class="flex items-center space-x-2 text-slate-400 hover:text-indigo-500 transition-colors font-medium">
+        <iconify-icon icon="lucide:arrow-left"></iconify-icon>
+        <span>Back to Role Selection</span>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    async function loadUsers() {
+      try {
+        const res = await fetch('/api/users');
+        if (res.ok) {
+          const users = await res.json();
+          const tbody = document.getElementById('admin-table-body');
+          tbody.innerHTML = '';
+          users.forEach(u => {
+            const tr = document.createElement('tr');
+            tr.className = 'group hover:bg-slate-50/10 transition-colors';
+            
+            const roleColor = u.role === 'Admin' ? 'text-indigo-500' : 'text-slate-500';
+
+            tr.innerHTML = `
+              <td class="py-5 px-4 font-medium border-t border-slate-200/40">${u.enrollment}</td>
+              <td class="py-5 px-4 font-mono text-slate-400 border-t border-slate-200/40 italic">••••••••••</td>
+              <td class="py-5 px-4 border-t border-slate-200/40">
+                <span class="px-3 py-1 nm-inset rounded-lg text-xs font-bold ${roleColor}">${u.role.toUpperCase()}</span>
+              </td>
+              <td class="py-5 px-4 border-t border-slate-200/40 text-slate-600">${u.phone || 'N/A'}</td>
+              <td class="py-5 px-4 border-t border-slate-200/40 text-right">
+                <button class="p-2 nm-flat rounded-lg nm-button-flat text-slate-400 hover:text-indigo-500 transition-colors">
+                  <iconify-icon icon="lucide:edit-3"></iconify-icon>
+                </button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+          document.getElementById('table-status').innerText = `Showing ${users.length} registered accounts`;
+        }
+      } catch(e) {
+        document.getElementById('table-status').innerText = "Failed to load database.";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadUsers);
+
+    window.editUser = async function(enrollment, oldRole, oldPhone) {
+        if(enrollment === 'admin') return alert("Cannot modify Super Admin.");
+        
+        const action = prompt(`Editing User: ${enrollment}\nType 'DELETE' to delete account, 'EDIT' to change Role and WhatsApp:`);
+        if(!action) return;
+
+        if (action.toUpperCase() === 'DELETE') {
+             if(confirm(`Are you sure you want to delete ${enrollment}?`)) {
+                 const p = new URLSearchParams(); p.append("enrollment", enrollment);
+                 await fetch('/api/deleteUser', {method: 'POST', body: p});
+                 loadUsers();
+             }
+        } else if (action.toUpperCase() === 'EDIT') {
+             const newRole = prompt("Enter new Role (Admin, Student, Staff):", oldRole);
+             const newPhone = prompt("Enter new WhatsApp Number:", oldPhone);
+             if(!newRole || !newPhone) return;
+             
+             const p = new URLSearchParams();
+             p.append("enrollment", enrollment);
+             p.append("role", newRole);
+             p.append("phone", newPhone);
+             await fetch('/api/updateUser', {method: 'POST', body: p});
+             loadUsers();
+        } else {
+            alert("Invalid action typed.");
+        }
+    };
+
+    document.getElementById('add-account-btn').addEventListener('click', async () => {
+        const env = prompt("Enter new Enrollment Number/Username:");
+        if(!env) return;
+        const pass = prompt("Enter Password:");
+        if(!pass) return;
+        const phone = prompt("Enter WhatsApp Number:");
+        const role = prompt("Enter Role (Admin, Student, Staff):", "Student");
+        
+        if(!phone || !role) return;
+
+        const bodyp = new URLSearchParams();
+        bodyp.append('enrollment', env);
+        bodyp.append('password', pass);
+        bodyp.append('phone', phone);
+        bodyp.append('role', role);
+
+        try {
+            const res = await fetch('/api/register', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: bodyp
+            });
+            if(res.ok) {
+                alert("Account created successfully!");
+                loadUsers(); // refresh table
+            } else {
+                alert("Failed to create account (might already exist!)");
+            }
+        } catch(e) { alert("Server error."); }
+    });
+  </script>
+</body>
+</html>

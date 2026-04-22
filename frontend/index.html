@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LaundryFlow - Role Selection</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <style>
+    @import url('https://api.fontshare.com/v2/css?f[]=general-sans@600&f[]=satoshi@400,500,700&display=swap');
+
+    :root {
+      --bg: #e0e5ec;
+      --sh-light: #ffffff;
+      --sh-dark: #a3b1c6;
+      --primary: #6366f1;
+    }
+
+    body {
+      font-family: 'Satoshi', sans-serif;
+      background-color: var(--bg);
+      color: #4a5568;
+      overflow: hidden;
+    }
+
+    .font-heading {
+      font-family: 'General Sans', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    /* Neumorphic Shadows */
+    .nm-extruded {
+      background: var(--bg);
+      box-shadow: 6px 6px 12px var(--sh-dark), -6px -6px 12px var(--sh-light);
+    }
+
+    .nm-extruded:hover {
+      box-shadow: 8px 8px 16px var(--sh-dark), -8px -8px 16px var(--sh-light);
+      transform: translateY(-4px) scale(1.02);
+    }
+
+    .nm-extruded:active {
+      box-shadow: inset 4px 4px 8px var(--sh-dark), inset -4px -4px 8px var(--sh-light);
+      transform: translateY(2px) scale(0.98);
+    }
+
+    .nm-inset {
+      background: var(--bg);
+      box-shadow: inset 4px 4px 8px var(--sh-dark), inset -4px -4px 8px var(--sh-light);
+    }
+
+    .bouncy {
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .animate-entry {
+      animation: fadeIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .stagger-1 { animation-delay: 0.1s; }
+    .stagger-2 { animation-delay: 0.2s; }
+    .stagger-3 { animation-delay: 0.3s; }
+    .stagger-4 { animation-delay: 0.4s; }
+  </style>
+</head>
+<body>
+  <div class="min-h-screen flex flex-col items-center justify-center p-8">
+    
+    <!-- Header Title -->
+    <header class="mb-20 text-center animate-entry">
+      <h1 class="font-heading text-5xl md:text-6xl font-bold text-slate-800 mb-2">
+        LaundryFlow
+      </h1>
+      <div class="w-24 h-1.5 bg-slate-400/20 mx-auto rounded-full nm-inset"></div>
+    </header>
+
+    <!-- Main Selection Container -->
+    <div class="max-w-4xl w-full flex flex-col items-center">
+      <p class="text-lg font-medium opacity-60 mb-12 animate-entry stagger-1">Choose your account type to continue</p>
+
+      <!-- Role Buttons Grid -->
+      <div class="flex flex-wrap justify-center gap-10 md:gap-14 animate-entry stagger-2">
+        
+        <!-- Admin Button -->
+        <a href="login.html?role=Admin" id="btn-admin" class="nm-extruded bouncy group w-40 h-40 md:w-48 md:h-48 rounded-[2.5rem] flex flex-col items-center justify-center space-y-4 cursor-pointer">
+          <div class="w-12 h-12 flex items-center justify-center nm-inset rounded-2xl group-hover:text-indigo-600 transition-colors">
+            <iconify-icon icon="lucide:shield-check" class="text-3xl"></iconify-icon>
+          </div>
+          <span class="font-heading font-semibold text-xl">Admin</span>
+        </a>
+
+        <!-- Student Button -->
+        <a href="login.html?role=Student" id="btn-student" class="nm-extruded bouncy group w-40 h-40 md:w-48 md:h-48 rounded-[2.5rem] flex flex-col items-center justify-center space-y-4 cursor-pointer">
+          <div class="w-12 h-12 flex items-center justify-center nm-inset rounded-2xl group-hover:text-indigo-600 transition-colors">
+            <iconify-icon icon="lucide:user" class="text-3xl"></iconify-icon>
+          </div>
+          <span class="font-heading font-semibold text-xl">Student</span>
+        </a>
+
+        <!-- Staff Button -->
+        <a href="login.html?role=Staff" id="btn-staff" class="nm-extruded bouncy group w-40 h-40 md:w-48 md:h-48 rounded-[2.5rem] flex flex-col items-center justify-center space-y-4 cursor-pointer">
+          <div class="w-12 h-12 flex items-center justify-center nm-inset rounded-2xl group-hover:text-indigo-600 transition-colors">
+            <iconify-icon icon="lucide:users" class="text-3xl"></iconify-icon>
+          </div>
+          <span class="font-heading font-semibold text-xl">Staff</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- Footer Exit Button -->
+    <div class="mt-32 animate-entry stagger-3">
+      <button id="btn-exit" class="nm-extruded bouncy w-64 h-14 rounded-full font-heading font-semibold text-slate-500 hover:text-rose-500 flex items-center justify-center space-x-2">
+        <iconify-icon icon="lucide:log-out" class="text-lg"></iconify-icon>
+        <span>Exit Application</span>
+      </button>
+    </div>
+
+    <!-- Bottom Decorative Mesh -->
+    <div class="fixed bottom-0 left-0 right-0 h-1 opacity-20 pointer-events-none nm-inset"></div>
+  </div>
+
+  <script>
+    document.getElementById('btn-exit').addEventListener('click', () => {
+        // Attempt to close the window securely.
+        // Note: Modern browsers (like Chrome/Edge) may block window.close() if the tab wasn't opened by a script.
+        const closed = window.close();
+        
+        // As a nice fallback in case the browser blocks the window closure:
+        document.body.innerHTML = `
+          <div style="height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; background: #e0e5ec; font-family: sans-serif;">
+            <iconify-icon icon="lucide:door-closed" style="font-size: 4rem; color: #a3b1c6; margin-bottom: 1rem;"></iconify-icon>
+            <h1 style="color: #4a5568; font-size: 1.5rem;">Application Exited</h1>
+            <p style="color: #a3b1c6; margin-top: 0.5rem;">You may now safely close this browser tab.</p>
+          </div>
+        `;
+    });
+  </script>
+</body>
+</html>

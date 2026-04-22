@@ -1,21 +1,9 @@
-/**
- * STEP 1: THE DATA MODEL
- * 
- * This class is like a totally blank form or a paper receipt template.
- * When a student comes to submit laundry, we create a "new LaundryRecord()"
- * and fill in the blanks using the methods below.
- */
 public class LaundryRecord {
-
-    // These are the "blanks" on our paper form.
-    // We keep them 'private' so no one can mess with them directly.
-    // They have to use our getter/setter methods to change them safely.
     private String enrollmentNumber;
     private String bagNumber;
     private String dropDate;
     private String pickupDate;
 
-    // Clothes quantities
     private int shirt;
     private int pant;
     private int tshirt;
@@ -23,19 +11,12 @@ public class LaundryRecord {
     private int socks;
     private int undergarments;
 
-    // Total count and status of the bag
     private int totalItems;
     private String status;
 
-    // A simple method to calculate the total automatically!
     public void calculateTotal() {
         this.totalItems = shirt + pant + tshirt + towel + socks + undergarments;
     }
-
-    // --- GETTERS AND SETTERS ---
-    // These are just simple functions to Write (Set) or Read (Get) the values.
-    // For example, setShirt(5) saves 5 into the shirt variable.
-    // getShirt() returns the number 5.
 
     public String getEnrollmentNumber() {
         return enrollmentNumber;
@@ -119,6 +100,10 @@ public class LaundryRecord {
 
     public int getTotalItems() {
         return totalItems;
+    }
+
+    public void setTotalItems(int totalItems) {
+        this.totalItems = totalItems;
     }
 
     public String getStatus() {

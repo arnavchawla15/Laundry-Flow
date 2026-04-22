@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LaundryFlow - Login</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <style>
+    @import url('https://api.fontshare.com/v2/css?f[]=general-sans@600&f[]=satoshi@400,500,700&display=swap');
+
+    :root {
+      --bg: #e0e5ec;
+      --sh-light: #ffffff;
+      --sh-dark: #a3b1c6;
+    }
+
+    body {
+      font-family: 'Satoshi', sans-serif;
+      background-color: var(--bg);
+      color: #4a5568;
+    }
+
+    .font-heading { font-family: 'General Sans', sans-serif; letter-spacing: -0.02em; }
+
+    .nm-flat {
+      background: var(--bg);
+      box-shadow: 6px 6px 12px var(--sh-dark), -6px -6px 12px var(--sh-light);
+    }
+
+    .nm-inset {
+      background: var(--bg);
+      box-shadow: inset 4px 4px 8px var(--sh-dark), inset -4px -4px 8px var(--sh-light);
+    }
+
+    .nm-btn { transition: all 0.3s ease; }
+    .nm-btn:active {
+      box-shadow: inset 3px 3px 6px var(--sh-dark), inset -3px -3px 6px var(--sh-light);
+      transform: scale(0.97);
+    }
+    input:focus { outline: none; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+
+  <div class="nm-flat rounded-[2.5rem] w-full max-w-md p-10 flex flex-col items-center">
+    
+    <div class="mb-8 text-center">
+      <h2 id="role-title" class="text-3xl font-heading font-bold text-slate-800">Login</h2>
+      <p class="text-sm text-slate-500 mt-2">Enter your credentials below</p>
+    </div>
+
+    <form id="login-form" class="w-full space-y-6">
+      
+      <div class="space-y-2">
+        <label class="text-sm font-bold opacity-60 ml-4">Enrollment Number</label>
+        <div class="nm-inset rounded-2xl p-1 flex items-center px-4">
+          <iconify-icon icon="lucide:user" class="text-slate-400"></iconify-icon>
+          <input id="enrollment" type="text" placeholder="Enter ID..." class="w-full bg-transparent border-none px-3 py-3 text-slate-700 font-medium" required>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-sm font-bold opacity-60 ml-4">Password</label>
+        <div class="nm-inset rounded-2xl p-1 flex items-center px-4">
+          <iconify-icon icon="lucide:lock" class="text-slate-400"></iconify-icon>
+          <input id="password" type="password" placeholder="••••••••" class="w-full bg-transparent border-none px-3 py-3 text-slate-700 font-medium" required>
+        </div>
+      </div>
+
+      <div id="error-msg" class="text-rose-500 text-sm text-center hidden">Invalid credentials.</div>
+
+      <button type="submit" class="nm-flat nm-btn w-full mt-4 py-4 rounded-2xl bg-gradient-to-tr from-indigo-500 to-indigo-400 text-white font-heading font-bold text-lg flex items-center justify-center space-x-2">
+        <span>LOGIN</span>
+        <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+      </button>
+
+    </form>
+
+    <div class="mt-8 text-sm font-medium text-slate-400 flex flex-col items-center space-y-3">
+      <a href="index.html" class="hover:text-indigo-500 transition-colors flex items-center space-x-1">
+        <iconify-icon icon="lucide:arrow-left"></iconify-icon> <span>Back</span>
+      </a>
+      <a href="signup.html" id="link-signup" class="hover:text-indigo-500 transition-colors hidden">
+        New Student? Create Account
+      </a>
+    </div>
+
+  </div>
+
+  <script>
+    // Get role from URL (e.g. ?role=Admin)
+    const urlParams = new URLSearchParams(window.location.search);
+    const role = urlParams.get('role') || 'Admin';
+    document.getElementById('role-title').innerText = role + " Login";
+
+    // Show signup link only for students
+    if (role === 'Student') {
+      document.getElementById('link-signup').classList.remove('hidden');
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const env = document.getElementById('enrollment').value;
+      const pwd = document.getElementById('password').value;
+
+      const bodyParams = new URLSearchParams();
+      bodyParams.append('enrollment', env);
+      bodyParams.append('password', pwd);
+      bodyParams.append('role', role);
+
+      try {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: bodyParams
+        });
+
+        if (response.ok) {
+           // Redirect on success
+           if (role === 'Admin') window.location.href = 'admin.html';
+           else if (role === 'Student') window.location.href = `student.html?enrollment=${env}`;
+           else if (role === 'Staff') window.location.href = 'staff.html';
+        } else {
+           document.getElementById('error-msg').classList.remove('hidden');
+        }
+      } catch (err) {
+        alert("Server error: Did you start the Java WebServer?");
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LaundryFlow - Student Entry</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <style>
+    @import url('https://api.fontshare.com/v2/css?f[]=general-sans@600&f[]=satoshi@400,500,700&display=swap');
+
+    :root {
+      --bg: #e0e5ec;
+      --sh-light: #ffffff;
+      --sh-dark: #a3b1c6;
+      --accent: #6366f1;
+    }
+
+    body {
+      font-family: 'Satoshi', sans-serif;
+      background-color: var(--bg);
+      color: #4a5568;
+    }
+
+    .font-heading {
+      font-family: 'General Sans', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .nm-flat {
+      background: var(--bg);
+      box-shadow: 6px 6px 12px var(--sh-dark), -6px -6px 12px var(--sh-light);
+    }
+
+    .nm-inset {
+      background: var(--bg);
+      box-shadow: inset 4px 4px 8px var(--sh-dark), inset -4px -4px 8px var(--sh-light);
+    }
+
+    .nm-btn {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .nm-btn:active {
+      box-shadow: inset 3px 3px 6px var(--sh-dark), inset -3px -3px 6px var(--sh-light);
+      transform: scale(0.97);
+    }
+
+    .nm-card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 8px 8px 16px var(--sh-dark), -8px -8px 16px var(--sh-light);
+    }
+
+    .ripple-container {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes ripple {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    input::placeholder {
+      color: #94a3b8;
+      opacity: 0.7;
+    }
+
+    .bouncy {
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  </style>
+</head>
+<body>
+  <div class="min-h-screen flex flex-col items-center justify-center p-6 sm:p-12">
+    
+    <!-- Main Screen Container -->
+    <div class="w-full max-w-4xl space-y-12">
+      
+      <!-- Header -->
+      <div class="text-center">
+        <h1 class="text-4xl sm:text-5xl font-heading font-bold text-slate-800 drop-shadow-sm">
+          Laundry<span class="text-indigo-600">Flow</span>
+        </h1>
+        <p class="mt-3 text-slate-500 font-medium tracking-wide">NEW LAUNDRY ENTRY</p>
+      </div>
+
+      <!-- Top Input Fields -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="space-y-2">
+          <label class="text-sm font-bold opacity-60 ml-4">Enrollment Number</label>
+          <div class="nm-inset rounded-2xl p-1">
+            <input type="text" placeholder="Enter your enrollment ID" class="w-full bg-transparent border-none outline-none px-5 py-3.5 text-slate-700 placeholder:text-slate-400 font-medium">
+          </div>
+        </div>
+        <div class="space-y-2">
+          <label class="text-sm font-bold opacity-60 ml-4">Bag Number</label>
+          <div class="nm-inset rounded-2xl p-1">
+            <input type="text" placeholder="Enter laundry bag ID" class="w-full bg-transparent border-none outline-none px-5 py-3.5 text-slate-700 placeholder:text-slate-400 font-medium">
+          </div>
+        </div>
+      </div>
+
+      <!-- Laundry Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        
+        <!-- Shirts -->
+        <div class="nm-flat rounded-3xl p-6 nm-card-hover bouncy group flex flex-col items-center">
+          <div class="nm-inset w-12 h-12 rounded-xl flex items-center justify-center text-indigo-500 mb-4">
+            <iconify-icon icon="lucide:shirt" class="text-2xl"></iconify-icon>
+          </div>
+          <h3 class="font-heading font-semibold text-lg mb-4 text-slate-700">Shirts</h3>
+          <div class="flex items-center space-x-6">
+            <button id="btn-minus-shirts" class="nm-flat nm-btn w-10 h-10 rounded-xl flex items-center justify-center text-xl text-slate-400 hover:text-rose-500" onclick="updateCount('count-shirts', -1)">
+              <iconify-icon icon="lucide:minus"></iconify-icon>
+            </button>
+            <span id="count-shirts" class="text-2xl font-bold font-heading w-8 text-center">0</span>
+            <button id="btn-plus-shirts" class="nm-flat nm-btn w-10 h-10 rounded-xl flex items-center justify-center text-xl text-slate-400 hover:text-indigo-500" onclick="updateCount('count-shirts', 1)">
+              <iconify-icon icon="lucide:plus"></iconify-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pants -->
+        <div class="nm-flat rounded-3xl p-6 nm-card-hover bouncy group flex flex-col items-center">
+          <div class="nm-inset w-12 h-12 rounded-xl flex items-center justify-center text-indigo-500 mb-4">
+            <iconify-icon icon="ph:pants-duotone" class="text-2xl"></iconify-icon>
+          </div>
+          <h3 class="font-heading font-semibold text-lg mb-4 text-slate-700">Pants</h3>
+          <div class="flex items-center space-x-6">
+            <button id="btn-minus-pants" class="nm-flat nm-btn w-10 h-10 rounded-xl flex items-center justify-center text-xl text-slate-400 hover:text-rose-500" onclick="updateCount('count-pants', -1)">
+              <iconify-icon icon="lucide:minus"></iconify-icon>
+            </button>
+            <span id="count-pants" class="text-2xl font-bold font-heading w-8 text-center">0</span>
+            <button id="btn-plus-pants" class="nm-flat nm-btn w-10 h-10 rounded-xl flex items-center justify-center text-xl text-slate-400 hover:text-indigo-500" onclick="updateCount('count-pants', 1)">
+              <iconify-icon icon="lucide:plus"></iconify-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- T-Shirts -->
+        <div class="nm-flat rounded-3xl p-6 nm-card-hover bouncy group flex flex-col items-center">
+          <div class="nm-inset w-12 h-12 rounded-xl flex items-center justify-center text-indigo-500 mb-4">
+            <iconify-icon icon="lucide:user" class="text-2xl"></iconify-icon>
+          </div>
+          <h3 class="font-heading font-semibold text-lg mb-4 text-slate-700">T-Shirts</h3>
+          <div class="flex items-center space-x-6">
+            <button id="btn-minus-tshirts" class="nm-flat nm-btn w-10 h-10 rounded-xl flex items-center justify-center text-xl text-slate-400 hover:text-rose-500" onclick="updateCount('count-tshirts', -1)">
+              <iconify-icon icon="lucide:minus"></iconify-icon>
+            </button>
+            <span id="count-tshirts" class="text-2xl font-bold font-heading w-8 text-center">0</span>
+            <button id="btn-plus-tshirts" class="nm-flat nm-btn w-10 h-10 rounded-xl flex items-center justify-center text-xl text-slate-400 hover:text-indigo-500" onclick="updateCount('count-tshirts', 1)">
+              <iconify-icon icon="lucide:plus"></iconify-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Towels -->
+        <div class="nm-flat rounded-3xl p-6 nm-card-hover bouncy group flex flex-col items-center">
+          <div class="nm-inset w-12 h-12 rounded-xl flex items-center justify-center text-indigo-500 mb-4">
+            <iconify-icon icon="lucide:layers" class="text-2xl"></iconify-icon>
+          </div>
+          <h3 class="font-heading font-semibold text-lg mb-4 text-slate-700">Towels</h3>
+          <div class="flex items-center space-x-6">
+            <button id="btn-minus-towels" class="nm-flat nm-btn w-10 h-10 rounded-xl flex items-center justify-center text-xl text-slate-400 hover:text-rose-500" onclick="updateCount('count-towels', -1)">
+              <iconify-icon icon="lucide:minus"></iconify-icon>
+            </button>
+            <span id="count-towels" class="text-2xl font-bold font-heading w-8 text-center">0</span>
+            <button id="btn-plus-towels" class="nm-flat nm-btn w-10 h-10 rounded-xl flex items-center justify-center text-xl text-slate-400 hover:text-indigo-500" onclick="updateCount('count-towels', 1)">
+              <iconify-icon icon="lucide:plus"></iconify-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Socks -->
+        <div class="nm-flat rounded-3xl p-6 nm-card-hover bouncy group flex flex-col items-center">
+          <div class="nm-inset w-12 h-12 rounded-xl flex items-center justify-center text-indigo-500 mb-4">
+            <iconify-icon icon="lucide:wind" class="text-2xl"></iconify-icon>
+          </div>
+          <h3 class="font-heading font-semibold text-lg mb-4 text-slate-700">Socks</h3>
+          <div class="flex items-center space-x-6">
+            <button id="btn-minus-socks" class="nm-flat nm-btn w-10 h-10 rounded-xl flex items-center justify-center text-xl text-slate-400 hover:text-rose-500" onclick="updateCount('count-socks', -1)">
+              <iconify-icon icon="lucide:minus"></iconify-icon>
+            </button>
+            <span id="count-socks" class="text-2xl font-bold font-heading w-8 text-center">0</span>
+            <button id="btn-plus-socks" class="nm-flat nm-btn w-10 h-10 rounded-xl flex items-center justify-center text-xl text-slate-400 hover:text-indigo-500" onclick="updateCount('count-socks', 1)">
+              <iconify-icon icon="lucide:plus"></iconify-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Undergarments -->
+        <div class="nm-flat rounded-3xl p-6 nm-card-hover bouncy group flex flex-col items-center">
+          <div class="nm-inset w-12 h-12 rounded-xl flex items-center justify-center text-indigo-500 mb-4">
+            <iconify-icon icon="lucide:archive" class="text-2xl"></iconify-icon>
+          </div>
+          <h3 class="font-heading font-semibold text-lg mb-4 text-slate-700">Undergarments</h3>
+          <div class="flex items-center space-x-6">
+            <button id="btn-minus-undergarments" class="nm-flat nm-btn w-10 h-10 rounded-xl flex items-center justify-center text-xl text-slate-400 hover:text-rose-500" onclick="updateCount('count-undergarments', -1)">
+              <iconify-icon icon="lucide:minus"></iconify-icon>
+            </button>
+            <span id="count-undergarments" class="text-2xl font-bold font-heading w-8 text-center">0</span>
+            <button id="btn-plus-undergarments" class="nm-flat nm-btn w-10 h-10 rounded-xl flex items-center justify-center text-xl text-slate-400 hover:text-indigo-500" onclick="updateCount('count-undergarments', 1)">
+              <iconify-icon icon="lucide:plus"></iconify-icon>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer Action -->
+      <div class="pt-8 flex flex-col items-center">
+        <!-- added a back button to index -->
+        <a href="index.html" class="mb-6 flex items-center space-x-2 text-slate-400 hover:text-indigo-500 transition-colors font-medium">
+          <iconify-icon icon="lucide:arrow-left"></iconify-icon>
+          <span>Back to Role Selection</span>
+        </a>
+
+        <button id="btn-submit-laundry" class="nm-flat nm-btn ripple-container group w-full max-w-sm py-4 rounded-2xl bg-gradient-to-tr from-indigo-500 to-indigo-400 text-white font-heading font-bold text-lg tracking-wider flex items-center justify-center space-x-3 hover:shadow-indigo-500/20 shadow-lg mb-12">
+          <iconify-icon icon="lucide:send" class="text-xl group-hover:translate-x-1 transition-transform"></iconify-icon>
+          <span>SUBMIT LAUNDRY</span>
+        </button>
+      </div>
+
+      <!-- Tracking Grid -->
+      <div id="tracking-container" class="hidden w-full flex flex-col pt-4 border-t border-slate-300">
+         <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-6 flex items-center space-x-2"><iconify-icon icon="lucide:history"></iconify-icon><span>My Laundry History</span></h4>
+         <div id="tracking-list" class="grid grid-cols-1 sm:grid-cols-2 gap-6"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function updateCount(id, change) {
+      const el = document.getElementById(id);
+      let current = parseInt(el.innerText);
+      let next = current + change;
+      if (next >= 0) {
+        el.innerText = next;
+      }
+    }
+
+    // Ripple effect for button
+    document.querySelectorAll('.nm-btn').forEach(button => {
+      button.addEventListener('click', function (e) {
+        const x = e.clientX - e.target.getBoundingClientRect().left;
+        const y = e.clientY - e.target.getBoundingClientRect().top;
+
+        const ripple = document.createElement('span');
+        ripple.classList.add('ripple');
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        this.appendChild(ripple);
+
+        setTimeout(() => {
+          ripple.remove();
+        }, 600);
+      });
+    });
+
+    async function loadMyBags(enrollment) {
+        try {
+            const res = await fetch('/api/studentBags?enrollment=' + enrollment);
+            if (res.ok) {
+                const bags = await res.json();
+                if(bags.length > 0) {
+                   document.getElementById('tracking-container').classList.remove('hidden');
+                   let html = '';
+                   bags.forEach(b => {
+                       let displayStatus = b.status;
+                       let color = 'text-orange-500'; // Processing
+                       
+                       if (b.status === 'Ready for Pickup') {
+                           const today = new Date().toISOString().split('T')[0];
+                           if (b.pickupDate && today >= b.pickupDate) {
+                               displayStatus = 'Ready for Pickup';
+                               color = 'text-emerald-500';
+                           } else {
+                               displayStatus = 'In the Wash';
+                               color = 'text-sky-500';
+                           }
+                       }
+                       
+                       if(b.status === 'Collected') color = 'text-indigo-500';
+                       
+                       html += `<div class="nm-flat rounded-2xl p-5 flex flex-col relative overflow-hidden group hover:scale-[1.02] transition-transform cursor-default">
+                           <span class="absolute top-4 right-4 text-[10px] sm:text-xs font-bold ${color}">${displayStatus.toUpperCase()}</span>
+                           <h5 class="text-slate-700 font-bold mb-1 text-sm sm:text-base">#${b.bagNumber}</h5>
+                           <p class="text-[10px] sm:text-xs text-slate-400 mt-2">Total Items: <span class="font-bold text-slate-500">${b.total}</span></p>
+                           <p class="text-[10px] sm:text-xs text-slate-400 mt-1">Dropped: <span class="font-bold text-slate-500">${b.dropDate}</span></p>
+                           <p class="text-[10px] sm:text-xs text-slate-400 mt-1">Pickup: <span class="font-bold text-slate-500">${b.pickupDate && b.pickupDate !== 'null' ? b.pickupDate : 'Pending'}</span></p>
+                       </div>`;
+                   });
+                   document.getElementById('tracking-list').innerHTML = html;
+                }
+            }
+        } catch(e) {}
+    }
+
+    // Auto-fill enrollment number if available in URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const inEnrollment = document.querySelector('input[placeholder="Enter your enrollment ID"]');
+    if (urlParams.get('enrollment')) {
+        inEnrollment.value = urlParams.get('enrollment');
+        inEnrollment.disabled = true; // prevent changing
+        loadMyBags(inEnrollment.value);
+    }
+
+    // Submit Laundry
+    document.getElementById('btn-submit-laundry').addEventListener('click', async () => {
+        const env = inEnrollment.value;
+        const bagNo = document.querySelector('input[placeholder="Enter laundry bag ID"]').value;
+        if (!env || !bagNo) return alert('Please enter both Enrollment and Bag Number!');
+
+        const bodyParams = new URLSearchParams();
+        bodyParams.append('enrollment', env);
+        bodyParams.append('bag', bagNo);
+        bodyParams.append('shirts', document.getElementById('count-shirts').innerText);
+        bodyParams.append('pants', document.getElementById('count-pants').innerText);
+        bodyParams.append('tshirts', document.getElementById('count-tshirts').innerText);
+        bodyParams.append('towels', document.getElementById('count-towels').innerText);
+        bodyParams.append('socks', document.getElementById('count-socks').innerText);
+        bodyParams.append('undergarments', document.getElementById('count-undergarments').innerText);
+
+        try {
+            const res = await fetch('/api/submit_laundry', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: bodyParams
+            });
+            if (res.ok) {
+                alert('Laundry Drop Submitted Successfully!');
+                window.location.href = 'index.html';
+            } else alert('Error submitting. Check inputs.');
+        } catch(e) { alert("Server connection failed."); }
+    });
+  </script>
+</body>
+</html>

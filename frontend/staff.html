@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LaundryFlow - Staff Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <style>
+    @import url('https://api.fontshare.com/v2/css?f[]=general-sans@600&f[]=satoshi@400,500,700&display=swap');
+
+    :root { --bg: #e0e5ec; --sh-light: #ffffff; --sh-dark: #a3b1c6; }
+    body { font-family: 'Satoshi', sans-serif; background-color: var(--bg); color: #4a5568; }
+    .font-heading { font-family: 'General Sans', sans-serif; letter-spacing: -0.02em; }
+    .nm-flat { background: var(--bg); box-shadow: 6px 6px 12px var(--sh-dark), -6px -6px 12px var(--sh-light); }
+    .nm-inset { background: var(--bg); box-shadow: inset 4px 4px 8px var(--sh-dark), inset -4px -4px 8px var(--sh-light); }
+    .nm-btn { transition: all 0.3s ease; }
+    .nm-btn:active { box-shadow: inset 3px 3px 6px var(--sh-dark), inset -3px -3px 6px var(--sh-light); transform: scale(0.97); }
+    input:focus { outline: none; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+
+  <div class="nm-flat rounded-[2.5rem] w-full max-w-lg p-10 flex flex-col items-center">
+    
+    <div class="mb-8 text-center flex flex-col items-center">
+      <iconify-icon icon="lucide:check-circle" class="text-4xl text-indigo-500 mb-3"></iconify-icon>
+      <h2 class="text-3xl font-heading font-bold text-slate-800">Staff Verification</h2>
+      <p class="text-sm text-slate-500 mt-2">Find and verify laundry bags</p>
+    </div>
+
+    <!-- Search Section -->
+    <div class="w-full flex space-x-4 mb-8">
+      <div class="nm-inset rounded-2xl p-1 flex items-center px-4 flex-1">
+        <iconify-icon icon="lucide:search" class="text-slate-400"></iconify-icon>
+        <input id="search-bag" type="text" placeholder="Enter Bag Number..." class="w-full bg-transparent border-none px-3 py-3 text-slate-700 font-medium">
+      </div>
+      <button id="btn-search" class="nm-flat nm-btn px-6 rounded-2xl bg-indigo-500 text-white font-bold flex items-center">
+        FIND
+      </button>
+    </div>
+
+    <!-- Results Card (Hidden untill found) -->
+    <div id="result-card" class="w-full nm-inset rounded-3xl p-6 hidden flex flex-col items-center mb-8">
+        <h3 class="font-heading font-bold text-xl text-slate-700 mb-2">Bag Found!</h3>
+        <p id="res-bag" class="text-sm text-indigo-600 font-bold mb-4">#000 - Student: ???</p>
+        
+        <div class="w-full grid grid-cols-3 gap-4 text-center mb-6">
+            <div class="p-3 nm-flat rounded-xl"><div class="text-xs text-slate-400">Total</div><div id="res-total" class="font-bold text-lg">0</div></div>
+            <div class="p-3 nm-flat rounded-xl"><div class="text-xs text-slate-400">Status</div><div id="res-status" class="font-bold text-xs mt-1 text-orange-500">Processing</div></div>
+            <div class="p-3 nm-flat rounded-xl"><div class="text-xs text-slate-400">Drop Date</div><div id="res-drop" class="font-bold text-sm mt-1">N/A</div></div>
+        </div>
+
+        <!-- Dynamic Item Breakdown -->
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 self-start ml-2">Laundry Items</h4>
+        <div class="w-full grid grid-cols-3 sm:grid-cols-6 gap-2 mb-6" id="res-items">
+            <!-- Populated via Javascript -->
+        </div>
+
+        <div class="w-full space-y-2" id="verify-date-container">
+            <label class="text-sm font-bold opacity-60 ml-2">Assign Pickup Date</label>
+            <div class="nm-inset w-full rounded-2xl p-1">
+                <input id="pickup-date" type="date" class="w-full bg-transparent border-none px-4 py-3 text-slate-600">
+            </div>
+        </div>
+
+        <button id="btn-verify" class="nm-flat nm-btn w-full mt-6 py-4 rounded-2xl bg-gradient-to-tr from-emerald-500 to-emerald-400 text-white font-heading font-bold text-lg flex items-center justify-center space-x-2">
+            <iconify-icon icon="lucide:check-square"></iconify-icon>
+            <span>MARK VERIFIED & READY</span>
+        </button>
+        
+        <button id="btn-collect" class="hidden nm-flat nm-btn w-full mt-6 py-4 rounded-2xl bg-gradient-to-tr from-indigo-500 to-indigo-400 text-white font-heading font-bold text-lg flex items-center justify-center space-x-2">
+            <iconify-icon icon="lucide:check-circle"></iconify-icon>
+            <span>MARK AS COLLECTED</span>
+        </button>
+    </div>
+
+    <div class="mt-4 text-sm font-medium text-slate-400 flex flex-col items-center">
+      <a href="index.html" class="hover:text-indigo-500 transition-colors flex items-center space-x-1">
+        <iconify-icon icon="lucide:arrow-left"></iconify-icon> <span>Back to Roles</span>
+      </a>
+    </div>
+
+  </div>
+
+  <script>
+    document.getElementById('btn-search').addEventListener('click', async () => {
+        const bagNo = document.getElementById('search-bag').value;
+        try {
+            const res = await fetch('/api/searchBag?bag=' + bagNo);
+            if(res.ok) {
+                const data = await res.json();
+                document.getElementById('result-card').classList.remove('hidden');
+                document.getElementById('res-bag').innerText = `#${data.bagNumber} - Student: ${data.enrollment}`;
+                document.getElementById('res-total').innerText = data.total;
+                document.getElementById('res-status').innerText = data.status;
+                document.getElementById('res-drop').innerText = data.dropDate;
+
+                // Render item breakdown
+                const items = [
+                    { name: 'Shirt', val: data.shirt }, { name: 'Pant', val: data.pant },
+                    { name: 'T-Shirt', val: data.tshirt }, { name: 'Towel', val: data.towel },
+                    { name: 'Socks', val: data.socks }, { name: 'Undg.', val: data.undergarments }
+                ];
+                let itemHtml = '';
+                items.forEach(it => {
+                    if (it.val > 0) {
+                        itemHtml += `<div class="p-2 nm-inset rounded-xl flex flex-col items-center justify-center"><div class="text-[10px] uppercase text-indigo-500 font-bold mb-1">${it.name}</div><div class="font-bold text-slate-600 text-sm">${it.val}</div></div>`;
+                    }
+                });
+                if(itemHtml === '') itemHtml = '<div class="col-span-6 text-xs text-slate-400 italic py-2">No individual items tracked</div>';
+                document.getElementById('res-items').innerHTML = itemHtml;
+
+                // Logic for verification vs collected
+                const today = new Date().toISOString().split('T')[0];
+                let displayStatus = data.status;
+
+                const isReadyDb = data.status === 'Ready for Pickup';
+                const isCollected = data.status === 'Collected';
+                
+                // If the DB says it's ready, but it's not the pickup date yet, show "Washing" visually
+                let isVisuallyReady = false;
+                if (isReadyDb) {
+                    if (data.pickupDate && today >= data.pickupDate) {
+                        displayStatus = 'Ready for Pickup';
+                        isVisuallyReady = true;
+                    } else {
+                        displayStatus = 'In the Wash';
+                    }
+                }
+
+                document.getElementById('res-status').innerText = displayStatus;
+                
+                // Note: The UI logic (buttons) checks the DB state, not just visual state.
+                // We show Verify if it's NOT ready and NOT collected.
+                document.getElementById('verify-date-container').classList.toggle('hidden', isReadyDb || isCollected);
+                document.getElementById('btn-verify').classList.toggle('hidden', isReadyDb || isCollected);
+                
+                // We show Collect if it IS ready (in DB).
+                document.getElementById('btn-collect').classList.toggle('hidden', !isReadyDb || isCollected);
+                
+                if (isCollected) {
+                    document.getElementById('res-status').classList.add('text-indigo-500');
+                    document.getElementById('res-status').classList.remove('text-orange-500');
+                } else if (isReadyDb && !isVisuallyReady) {
+                    document.getElementById('res-status').classList.add('text-sky-500');
+                    document.getElementById('res-status').classList.remove('text-orange-500');
+                } else if (isVisuallyReady) {
+                    document.getElementById('res-status').classList.add('text-emerald-500');
+                    document.getElementById('res-status').classList.remove('text-orange-500');
+                }
+
+            } else {
+                alert("Bag not found!");
+            }
+        } catch(e) { alert("Server error"); }
+    });
+
+    document.getElementById('btn-verify').addEventListener('click', async () => {
+        const bagNo = document.getElementById('search-bag').value;
+        const pkDate = document.getElementById('pickup-date').value;
+
+        if(!pkDate) return alert("Select a pickup date!");
+
+        const bodyp = new URLSearchParams();
+        bodyp.append('bag', bagNo);
+        bodyp.append('pickup', pkDate);
+
+        const res = await fetch('/api/verifyBag', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: bodyp
+        });
+        if(res.ok) {
+            alert("Bag verified and marked as ready!");
+            document.getElementById('result-card').classList.add('hidden');
+        }
+    });
+
+    document.getElementById('btn-collect').addEventListener('click', async () => {
+        const bagNo = document.getElementById('search-bag').value;
+        const bodyp = new URLSearchParams();
+        bodyp.append('bag', bagNo);
+        
+        const res = await fetch('/api/collectBag', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: bodyp
+        });
+        if(res.ok) {
+            alert("Bag Successfully Collected!");
+            document.getElementById('result-card').classList.add('hidden');
+            document.getElementById('search-bag').value = '';
+        }
+    });
+
+    // Auto set date to today+2
+    const d = new Date();
+    d.setDate(d.getDate() + 2);
+    document.getElementById('pickup-date').value = d.toISOString().split('T')[0];
+  </script>
+</body>
+</html>
